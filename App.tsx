@@ -1105,7 +1105,11 @@ const App: React.FC = () => {
                                 <SaveIcon />
                                 <span className="hidden sm:inline ml-2">Save</span>
                             </button>
-                             <button onClick={() => setShowPptModal(true)} className="flex items-center bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-3 rounded-lg transition duration-300">
+                             <button 
+                                onClick={() => setShowPptModal(true)} 
+                                className="flex items-center bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-3 rounded-lg transition duration-300"
+                                title="Generate PowerPoint Presentation"
+                             >
                                 <PresentationIcon />
                                 <span className="hidden sm:inline ml-2">Generate PPT</span>
                              </button>

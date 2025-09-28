@@ -161,13 +161,19 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
 
   useEffect(() => {
     try {
-      const apiKey = process.env.GEMINI_API_KEY;
+      // Try multiple ways to get the API key
+      const apiKey = process.env.GEMINI_API_KEY || 
+                     process.env.REACT_APP_GEMINI_API_KEY || 
+                     (window as any).GEMINI_API_KEY ||
+                     'your-gemini-api-key-here'; // Placeholder for development
+      
       console.log("Initializing GoogleGenAI with API key:", apiKey ? "Present" : "Missing");
-      if (apiKey) {
+      if (apiKey && apiKey !== 'your-gemini-api-key-here') {
         setAi(new GoogleGenAI({ apiKey }));
         console.log("GoogleGenAI initialized successfully");
       } else {
-        console.warn("GEMINI_API_KEY not found in environment variables");
+        console.warn("GEMINI_API_KEY not found - PPT generation will work with limited features");
+        // Still allow basic PPT generation without AI enhancements
       }
     } catch (e) {
       console.error("Failed to initialize GoogleGenAI", e);
@@ -595,16 +601,16 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
             <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md mr-2 hover:bg-gray-300 transition">Cancel</button>
             <button
                 onClick={handleExport}
-                disabled={isLoading || !ai || !isPptxGenJsLoaded}
+                disabled={isLoading || !isPptxGenJsLoaded}
                 className="px-6 py-2 bg-orange-500 text-white font-bold rounded-md hover:bg-orange-600 transition disabled:bg-gray-400 disabled:cursor-not-allowed relative group"
                 
             >
               {isLoading ? 'Generating...' : 'Export .pptx'}
               <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-disabled:group-hover:opacity-100 transition-opacity" role="tooltip">
                 {
-                    !ai ? "API Key not configured. Export disabled." 
-                    : !isPptxGenJsLoaded ? "Presentation library is still loading..." 
-                    : "Generate your presentation"
+                    !isPptxGenJsLoaded ? "Presentation library is still loading..." 
+                    : !ai ? "Basic PPT generation (AI features disabled without API key)"
+                    : "Generate your presentation with AI enhancements"
                 }
               </span>
 
