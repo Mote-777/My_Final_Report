@@ -524,10 +524,10 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 modal-overlay flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[95vh] lg:max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="flex justify-between items-center p-3 lg:p-4 border-b">
-          <h2 className="text-lg lg:text-xl font-bold text-[var(--brand-teal)]">Generate PowerPoint Presentation</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-800 text-2xl lg:text-3xl font-light">&times;</button>
+      <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="flex justify-between items-center p-4 border-b">
+          <h2 className="text-xl font-bold text-[var(--brand-teal)]">Generate PowerPoint Presentation</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-800 text-3xl font-light">&times;</button>
         </div>
 
         {isLoading ? (
@@ -537,8 +537,8 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                 <p className="text-sm text-gray-500">{loadingMessage}</p>
             </div>
         ) : (
-            <div className="flex-grow flex flex-col lg:flex-row overflow-hidden">
-              <div className="w-full lg:w-1/3 p-4 lg:p-6 bg-gray-50 overflow-y-auto max-h-[50vh] lg:max-h-none">
+            <div className="flex-grow flex overflow-hidden">
+              <div className="w-1/3 p-6 bg-gray-50 overflow-y-auto">
                 <h3 className="font-bold text-lg mb-4 text-gray-800">Customization Options</h3>
                 <div className="space-y-6">
                   <div>
@@ -693,31 +693,31 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                 </div>
               </div>
               
-              <div className="flex-1 p-4 lg:p-6 flex flex-col items-center justify-center bg-white min-h-[40vh] lg:min-h-0">
+              <div className="flex-1 p-6 flex flex-col items-center justify-center bg-white">
                 <h3 className="font-bold text-lg mb-4 text-gray-800">Theme Preview</h3>
-                <div className={`w-full max-w-xs lg:max-w-md ${ratioClasses[aspectRatio]} rounded-lg shadow-lg p-3 lg:p-4 flex flex-col justify-between`} style={{ backgroundColor: selectedTheme.palette.primary }}>
+                <div className={`w-full max-w-md ${ratioClasses[aspectRatio]} rounded-lg shadow-lg p-4 flex flex-col justify-between`} style={{ backgroundColor: selectedTheme.palette.primary }}>
                   <div>
-                    <h4 className="text-sm lg:text-lg font-bold leading-tight" style={{ color: selectedTheme.palette.text_light }}>{template.title}</h4>
-                    <p className="text-xs lg:text-sm mt-1" style={{ color: selectedTheme.palette.text_light }}>Theme: {selectedTheme.name}</p>
+                    <h4 className="text-lg font-bold leading-tight" style={{ color: selectedTheme.palette.text_light }}>{template.title}</h4>
+                    <p className="text-sm mt-1" style={{ color: selectedTheme.palette.text_light }}>Theme: {selectedTheme.name}</p>
                   </div>
-                  <div className="flex items-center gap-2 mt-2 lg:mt-3">
-                    <div className="w-4 h-4 lg:w-6 lg:h-6 rounded" style={{ backgroundColor: selectedTheme.palette.secondary }}></div>
-                    <div className="w-4 h-4 lg:w-6 lg:h-6 rounded" style={{ backgroundColor: selectedTheme.palette.accent }}></div>
-                    <div className="w-4 h-4 lg:w-6 lg:h-6 rounded" style={{ backgroundColor: selectedTheme.palette.background }}></div>
+                  <div className="flex items-center gap-2 mt-3">
+                    <div className="w-6 h-6 rounded" style={{ backgroundColor: selectedTheme.palette.secondary }}></div>
+                    <div className="w-6 h-6 rounded" style={{ backgroundColor: selectedTheme.palette.accent }}></div>
+                    <div className="w-6 h-6 rounded" style={{ backgroundColor: selectedTheme.palette.background }}></div>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-2 lg:mt-3 text-center max-w-xs">This is a simplified preview of your selected color theme.</p>
+                <p className="text-xs text-gray-500 mt-3 text-center max-w-xs">This is a simplified preview of your selected color theme.</p>
                 <p className="text-xs text-gray-500 text-center max-w-xs">The final presentation will include all your data and content.</p>
               </div>
             </div>
         )}
 
-        <div className="p-3 lg:p-4 border-t border-gray-200 flex flex-col sm:flex-row sm:justify-end gap-2 sm:gap-0 bg-gray-50">
-            <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md sm:mr-2 hover:bg-gray-300 transition duration-200 order-2 sm:order-1">Cancel</button>
+        <div className="p-4 border-t border-gray-200 flex justify-end bg-gray-50">
+            <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md mr-2 hover:bg-gray-300 transition duration-200">Cancel</button>
             <button
                 onClick={handleExport}
                 disabled={isLoading || !isPptxGenJsLoaded}
-                className="px-6 py-2 bg-orange-500 text-white font-bold rounded-md hover:bg-orange-600 transition duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed relative group order-1 sm:order-2"
+                className="px-6 py-2 bg-orange-500 text-white font-bold rounded-md hover:bg-orange-600 transition duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed relative group"
                 
             >
               {isLoading ? 'Generating...' : 'Export .pptx'}
