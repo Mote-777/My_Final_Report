@@ -62,3 +62,11 @@ export interface PptTheme {
   name: string;
   palette: PptPalette;
 }
+
+declare global {
+  namespace NodeJS {
+    interface ProcessEnv {
+      GEMINI_API_KEY: string;
+    }
+  }
+}

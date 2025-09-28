@@ -161,7 +161,14 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
 
   useEffect(() => {
     try {
-      setAi(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
+      const apiKey = process.env.GEMINI_API_KEY;
+      console.log("Initializing GoogleGenAI with API key:", apiKey ? "Present" : "Missing");
+      if (apiKey) {
+        setAi(new GoogleGenAI({ apiKey }));
+        console.log("GoogleGenAI initialized successfully");
+      } else {
+        console.warn("GEMINI_API_KEY not found in environment variables");
+      }
     } catch (e) {
       console.error("Failed to initialize GoogleGenAI", e);
     }
