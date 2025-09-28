@@ -28,6 +28,21 @@ interface SlideStructure {
   }>;
 }
 
+const templateTypeDescriptions: Record<TemplateType, string> = {
+  sermons: 'Scripture slide, story slide, appeal slide',
+  marketing: 'Product showcase, analysis, call-to-action',
+  leadership: 'Mission, strategy, vision slides',
+  engineering: 'Diagrams, workflow charts',
+  students: 'Research/project report slides',
+  consulting: 'Problem → Solution → Recommendation',
+  hr: 'Training, onboarding, workforce slides',
+  operations: 'Process flows, KPI dashboards',
+  finance: 'Budget, forecast, financial charts',
+  education: 'Lesson plans, key points, summary',
+  church: 'Statistical overview, report content, summary',
+  general: 'Content overview, data analysis, summary'
+};
+
 const templateTypeStructures: Record<TemplateType, SlideStructure> = {
   sermons: {
     slides: [
@@ -149,14 +164,14 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
   const [photoOption, setPhotoOption] = useState<PhotoOption>('original');
   const [aiVisualStyle, setAiVisualStyle] = useState<AiVisualStyle>('minimalist');
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>('16:9');
+  const [selectedTemplateType, setSelectedTemplateType] = useState<TemplateType>(getTemplateType(template));
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('Initializing...');
   const [ai, setAi] = useState<GoogleGenAI | null>(null);
   const [isPptxGenJsLoaded, setIsPptxGenJsLoaded] = useState(false);
   
-  // Get template type and corresponding slide structure
-  const templateType = getTemplateType(template);
-  const slideStructure = templateTypeStructures[templateType];
+  // Get slide structure based on selected template type
+  const slideStructure = templateTypeStructures[selectedTemplateType];
 
 
   useEffect(() => {
@@ -316,10 +331,10 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
       });
       
       // Create template-specific structure overview slide
-      setLoadingMessage(`Creating ${templateType} structure overview...`);
+      setLoadingMessage(`Creating ${selectedTemplateType} structure overview...`);
       const overviewSlide = pptx.addSlide();
       overviewSlide.background = { color: p.background };
-      overviewSlide.addText(`${templateType.charAt(0).toUpperCase() + templateType.slice(1)} Presentation Structure`, {
+      overviewSlide.addText(`${selectedTemplateType.charAt(0).toUpperCase() + selectedTemplateType.slice(1)} Presentation Structure`, {
         x: '5%', y: '5%', w: '90%', h: '15%',
         fontFace: 'Merriweather', fontSize: 28, color: p.primary, bold: true, valign: 'middle'
       });
@@ -341,7 +356,7 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
         const sectionHeaderSlide = pptx.addSlide();
         sectionHeaderSlide.background = { color: p.primary };
         
-        const sectionIconPrompt = `A ${aiVisualStyle}, professional vector icon for "${section.title}" in a ${templateType} context. Use colors ${p.accent} and ${p.background}. Transparent background. Simple and clean.`;
+        const sectionIconPrompt = `A ${aiVisualStyle}, professional vector icon for "${section.title}" in a ${selectedTemplateType} context. Use colors ${p.accent} and ${p.background}. Transparent background. Simple and clean.`;
         const sectionIcon = await generateAIIcon(sectionIconPrompt);
         
         if (sectionIcon) {
@@ -525,6 +540,31 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
               <div className="w-1/3 p-6 bg-gray-50 overflow-y-auto">
                 <h3 className="font-bold text-lg mb-4 text-gray-800">Customization Options</h3>
                 <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Presentation Structure Type</label>
+                    <div className="relative">
+                      <select
+                        value={selectedTemplateType}
+                        onChange={(e) => setSelectedTemplateType(e.target.value as TemplateType)}
+                        className="w-full p-3 border border-gray-300 rounded-md bg-white text-gray-800 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[var(--brand-teal)] focus:border-transparent"
+                      >
+                        {Object.entries(templateTypeDescriptions).map(([key, description]) => (
+                          <option key={key} value={key} className="text-gray-800">
+                            {key.charAt(0).toUpperCase() + key.slice(1)}: {description}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500">
+                      This determines the slide structure and organization style for your presentation.
+                    </p>
+                  </div>
+                  
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Theme Color Palette</label>
                     <div className="relative">
