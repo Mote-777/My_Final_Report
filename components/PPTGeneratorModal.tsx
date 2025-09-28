@@ -165,6 +165,7 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
   const [aiVisualStyle, setAiVisualStyle] = useState<AiVisualStyle>('minimalist');
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>('16:9');
   const [selectedTemplateType, setSelectedTemplateType] = useState<TemplateType>(getTemplateType(template));
+  const [isAutoTemplateType, setIsAutoTemplateType] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('Initializing...');
   const [ai, setAi] = useState<GoogleGenAI | null>(null);
@@ -541,28 +542,68 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                 <h3 className="font-bold text-lg mb-4 text-gray-800">Customization Options</h3>
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Presentation Structure Type</label>
-                    <div className="relative">
-                      <select
-                        value={selectedTemplateType}
-                        onChange={(e) => setSelectedTemplateType(e.target.value as TemplateType)}
-                        className="w-full p-3 border border-gray-300 rounded-md bg-white text-gray-800 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[var(--brand-teal)] focus:border-transparent"
-                      >
-                        {Object.entries(templateTypeDescriptions).map(([key, description]) => (
-                          <option key={key} value={key} className="text-gray-800">
-                            {key.charAt(0).toUpperCase() + key.slice(1)}: {description}
-                          </option>
-                        ))}
-                      </select>
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
+                    <label className="block text-sm font-medium text-gray-700 mb-3">Template Type Selection</label>
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-3">
+                        <label className="flex items-center cursor-pointer">
+                          <input
+                            type="radio"
+                            name="templateTypeMode"
+                            checked={isAutoTemplateType}
+                            onChange={() => {
+                              setIsAutoTemplateType(true);
+                              setSelectedTemplateType(getTemplateType(template));
+                            }}
+                            className="form-radio text-[var(--brand-teal)] mr-2"
+                          />
+                          <span className="text-sm font-medium text-gray-700">Automatic Detection</span>
+                        </label>
+                        <label className="flex items-center cursor-pointer">
+                          <input
+                            type="radio"
+                            name="templateTypeMode"
+                            checked={!isAutoTemplateType}
+                            onChange={() => setIsAutoTemplateType(false)}
+                            className="form-radio text-[var(--brand-teal)] mr-2"
+                          />
+                          <span className="text-sm font-medium text-gray-700">Manual Selection</span>
+                        </label>
                       </div>
+                      
+                      {isAutoTemplateType ? (
+                        <div className="p-3 bg-gray-50 rounded-md border">
+                          <p className="text-sm text-gray-700">
+                            <span className="font-medium">Auto-detected:</span> {selectedTemplateType.charAt(0).toUpperCase() + selectedTemplateType.slice(1)}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {templateTypeDescriptions[selectedTemplateType]}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="relative">
+                          <select
+                            value={selectedTemplateType}
+                            onChange={(e) => setSelectedTemplateType(e.target.value as TemplateType)}
+                            className="w-full p-3 border border-gray-300 rounded-md bg-white text-gray-800 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[var(--brand-teal)] focus:border-transparent"
+                          >
+                            {Object.entries(templateTypeDescriptions).map(([key, description]) => (
+                              <option key={key} value={key} className="text-gray-800">
+                                {key.charAt(0).toUpperCase() + key.slice(1)}: {description}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </div>
+                        </div>
+                      )}
+                      
+                      <p className="text-xs text-gray-500">
+                        This determines the slide structure and organization style for your presentation.
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">
-                      This determines the slide structure and organization style for your presentation.
-                    </p>
                   </div>
                   
                   <div>
