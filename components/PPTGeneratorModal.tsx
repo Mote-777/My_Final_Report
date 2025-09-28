@@ -527,28 +527,32 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                 <div className="space-y-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Theme Color Palette</label>
-                    <div className="space-y-2">
-                      {pngPalettes.map(theme => (
-                        <label key={theme.key} className="flex items-center p-2 border border-gray-300 rounded-md hover:bg-gray-50 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="themeSelection"
-                            value={theme.key}
-                            checked={selectedTheme.key === theme.key}
-                            onChange={(e) => setSelectedTheme(pngPalettes.find(p => p.key === e.target.value) || pngPalettes[0])}
-                            className="form-radio text-[var(--brand-teal)] mr-3"
-                          />
-                          <div className="flex items-center space-x-3">
-                            <div className="flex space-x-1">
-                              <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: theme.palette.primary }}></div>
-                              <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: theme.palette.secondary }}></div>
-                              <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: theme.palette.accent }}></div>
-                              <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: theme.palette.background }}></div>
-                            </div>
-                            <span className="text-sm font-medium text-gray-800">{theme.name}</span>
-                          </div>
-                        </label>
-                      ))}
+                    <div className="relative">
+                      <select
+                        value={selectedTheme.key}
+                        onChange={(e) => setSelectedTheme(pngPalettes.find(p => p.key === e.target.value) || pngPalettes[0])}
+                        className="w-full p-3 border border-gray-300 rounded-md bg-white text-gray-800 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[var(--brand-teal)] focus:border-transparent"
+                      >
+                        {pngPalettes.map(theme => (
+                          <option key={theme.key} value={theme.key} className="text-gray-800">
+                            {theme.name}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex items-center space-x-2">
+                      <span className="text-xs text-gray-600">Color preview:</span>
+                      <div className="flex space-x-1">
+                        <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: selectedTheme.palette.primary }}></div>
+                        <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: selectedTheme.palette.secondary }}></div>
+                        <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: selectedTheme.palette.accent }}></div>
+                        <div className="w-4 h-4 rounded border border-gray-300" style={{ backgroundColor: selectedTheme.palette.background }}></div>
+                      </div>
                     </div>
                   </div>
                   
@@ -570,38 +574,38 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-3">Photo Options</label>
                     <div className="space-y-2">
-                      <label className="flex items-center">
+                      <label className="flex items-center bg-white p-2 rounded border hover:bg-gray-50 cursor-pointer">
                         <input 
                           type="radio" 
                           name="photoOption" 
                           value="original" 
                           checked={photoOption === 'original'} 
                           onChange={() => setPhotoOption('original')} 
-                          className="form-radio text-[var(--brand-teal)] mr-2" 
+                          className="form-radio text-[var(--brand-teal)] mr-3" 
                         />
-                        <span className="text-sm text-gray-800">Original Photos</span>
+                        <span className="text-sm font-medium text-gray-800">Original Photos</span>
                       </label>
-                      <label className="flex items-center">
+                      <label className="flex items-center bg-white p-2 rounded border hover:bg-gray-50 cursor-pointer">
                         <input 
                           type="radio" 
                           name="photoOption" 
                           value="enhanced" 
                           checked={photoOption === 'enhanced'} 
                           onChange={() => setPhotoOption('enhanced')} 
-                          className="form-radio text-[var(--brand-teal)] mr-2" 
+                          className="form-radio text-[var(--brand-teal)] mr-3" 
                         />
-                        <span className="text-sm text-gray-800">Auto-Enhance (Gemini)</span>
+                        <span className="text-sm font-medium text-gray-800">Auto-Enhance (Gemini)</span>
                       </label>
-                      <label className="flex items-center">
+                      <label className="flex items-center bg-white p-2 rounded border hover:bg-gray-50 cursor-pointer">
                         <input 
                           type="radio" 
                           name="photoOption" 
                           value="remove_bg" 
                           checked={photoOption === 'remove_bg'} 
                           onChange={() => setPhotoOption('remove_bg')} 
-                          className="form-radio text-[var(--brand-teal)] mr-2" 
+                          className="form-radio text-[var(--brand-teal)] mr-3" 
                         />
-                        <span className="text-sm text-gray-800">Remove Background (Gemini)</span>
+                        <span className="text-sm font-medium text-gray-800">Remove Background (Gemini)</span>
                       </label>
                     </div>
                   </div>
