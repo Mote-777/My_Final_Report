@@ -333,146 +333,154 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
         fontFace: 'Roboto', fontSize: 16, color: p.text, valign: 'top'
       });
       
-      // Group sections by template-specific slide types
-      const groupedSections = new Map<string, any[]>();
-      
+      // Process ALL sections directly from template - no grouping or skipping
       for (const [sIndex, section] of template.sections.entries()) {
-        const slideType = slideStructure.slides[sIndex % slideStructure.slides.length];
-        if (!groupedSections.has(slideType.type)) {
-          groupedSections.set(slideType.type, []);
+        setLoadingMessage(`Processing section: ${section.title}...`);
+        
+        // Create a section header slide for EVERY section
+        const sectionHeaderSlide = pptx.addSlide();
+        sectionHeaderSlide.background = { color: p.primary };
+        
+        const sectionIconPrompt = `A ${aiVisualStyle}, professional vector icon for "${section.title}" in a ${templateType} context. Use colors ${p.accent} and ${p.background}. Transparent background. Simple and clean.`;
+        const sectionIcon = await generateAIIcon(sectionIconPrompt);
+        
+        if (sectionIcon) {
+          sectionHeaderSlide.addImage({ data: sectionIcon, x: '5%', y: '25%', w: '15%', h: '25%' });
         }
-        groupedSections.get(slideType.type)!.push({ section, slideType });
-      }
+        
+        sectionHeaderSlide.addText(section.title, {
+          x: '22%', y: '35%', w: '73%', h: '30%',
+          fontFace: 'Merriweather', fontSize: 28, color: p.text_light, bold: true, valign: 'middle'
+        });
 
-      // Generate slides based on template-specific structure
-      for (const [slideTypeKey, sectionsForType] of groupedSections) {
-        const slideTypeInfo = slideStructure.slides.find(s => s.type === slideTypeKey);
-        if (!slideTypeInfo) continue;
-        
-        setLoadingMessage(`Creating ${slideTypeInfo.title} slides...`);
-        
-        // Create a section divider slide for each slide type
-        const dividerSlide = pptx.addSlide();
-        dividerSlide.background = { color: p.primary };
-        
-        const dividerIconPrompt = `A ${aiVisualStyle}, professional vector icon representing "${slideTypeInfo.title}" for a ${templateType} presentation. Use colors ${p.accent} and ${p.background}. Transparent background. ${slideTypeInfo.description}.`;
-        const dividerIcon = await generateAIIcon(dividerIconPrompt);
-        
-        if (dividerIcon) {
-          dividerSlide.addImage({ data: dividerIcon, x: '5%', y: '25%', w: '15%', h: '25%' });
-        }
-        
-        dividerSlide.addText(slideTypeInfo.title, {
-          x: '22%', y: '20%', w: '73%', h: '20%',
-          fontFace: 'Merriweather', fontSize: 32, color: p.text_light, bold: true, valign: 'middle'
-        });
-        
-        dividerSlide.addText(slideTypeInfo.description, {
-          x: '22%', y: '45%', w: '73%', h: '15%',
-          fontFace: 'Roboto', fontSize: 18, color: p.text_light, valign: 'top'
-        });
-        
-        // Process each section for this slide type
-        for (const { section, slideType } of sectionsForType) {
-          setLoadingMessage(`Processing ${section.title}...`);
+        // Process EVERY field in this section - no filtering or skipping
+        for(const field of section.fields) {
+          const value = formData[section.id]?.[field.id];
           
-          const sectionIconPrompt = `A ${aiVisualStyle}, professional vector icon for "${section.title}" in a ${templateType} context. Use a color palette based on ${p.primary} and ${p.accent}. Transparent background. Simple and clean.`;
-          const sectionIcon = await generateAIIcon(sectionIconPrompt);
+          // Create a slide for EVERY field, even if empty (to show the structure)
+          const fieldSlide = pptx.addSlide();
+          fieldSlide.background = { color: p.background };
+          fieldSlide.addText(`${section.title}`, { x: '5%', y: '3%', w: '90%', h: '7%', fontFace: 'Merriweather', fontSize: 14, color: p.secondary, bold: true });
+          fieldSlide.addText(field.label, { x: '5%', y: '12%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.primary, bold: true });
+          
+          // Handle each field type and show ALL data
+          switch(field.type) {
+              case FieldType.TEXT:
+              case FieldType.TEXTAREA:
+              case FieldType.NUMBER:
+              case FieldType.DATE:
+                   const displayValue = value ? String(value) : '[No data entered]';
+                   fieldSlide.addText(displayValue, { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', fontSize: 16, color: p.text, valign: 'top' });
+                   break;
+              
+              case FieldType.BULLET:
+                   const bullets = (value as string[]) || [];
+                   if (bullets.length > 0) {
+                      const bulletPoints = bullets.map(b => b || '[Empty bullet point]');
+                      fieldSlide.addText(bulletPoints.map(b => ({ text: b, options: { fontSize: 16 } })), { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', color: p.text, bullet: true });
+                   } else {
+                      fieldSlide.addText('[No bullet points entered]', { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', fontSize: 16, color: p.text, valign: 'top' });
+                   }
+                   break;
 
-          const sectionSlide = pptx.addSlide();
-          sectionSlide.background = { color: p.background };
-          sectionSlide.addText(`${slideType.title}: ${section.title}`, {
-            x: '5%', y: '5%', w:'80%', h: '15%',
-            fontFace: 'Merriweather', fontSize: 24, color: p.primary, valign: 'middle'
-          });
-          if (sectionIcon) {
-               sectionSlide.addImage({ data: sectionIcon, x: '88%', y: '4%', w: '10%', h: '18%' });
-          }
-          sectionSlide.addShape(pptx.shapes.LINE, { x: '5%', y: '22%', w: '90%', h: 0, line: { color: p.accent, width: 2 } });
-
-          // Process fields for this section
-          for(const field of section.fields) {
-            const value = formData[section.id]?.[field.id];
-            if (!value || (Array.isArray(value) && value.filter(Boolean).length === 0)) continue;
-
-            const contentSlide = pptx.addSlide();
-            contentSlide.addText(`${section.title} > ${field.label}`, { x: '5%', y: '3%', w: '90%', h: '7%', fontFace: 'Merriweather', fontSize: 16, color: p.secondary, bold: true });
-             
-            switch(field.type) {
-                case FieldType.TEXT:
-                case FieldType.TEXTAREA:
-                case FieldType.NUMBER:
-                case FieldType.DATE:
-                     contentSlide.addText(field.label, { x: '5%', y: '15%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.text, bold: true });
-                     contentSlide.addText(String(value), { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', fontSize: 18, color: p.text, valign: 'top' });
-                     break;
-                
-                case FieldType.BULLET:
-                     const bullets = (value as string[]).filter(b => b && b.trim() !== '');
-                     if (bullets.length > 0) {
-                        contentSlide.addText(field.label, { x: '5%', y: '15%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.text, bold: true });
-                        contentSlide.addText(bullets.map(b => ({ text: b, options: { fontSize: 18 } })), { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', color: p.text, bullet: true });
-                     }
-                     break;
-
-                case FieldType.TABLE:
-                    const tableData = value as any[];
-                    if (tableData.length === 0) break;
-                    
-                    const columns = field.columns || [];
+              case FieldType.TABLE:
+                  const tableData = (value as any[]) || [];
+                  const columns = field.columns || [];
+                  
+                  if (tableData.length > 0 && columns.length > 0) {
                     const keys = Object.keys(tableData[0]).filter(k => k !== 'photos' && k !== 'tooltips');
                     
+                    // Check if it's numeric data for charting
                     const isPotentiallyNumeric = columns.length === 2 && tableData.every(row => {
                         const val = row[keys[1]];
                         return val !== null && val !== undefined && !isNaN(parseFloat(String(val).replace(/[^0-9.-]+/g, "")));
                     });
 
-                    if (isPotentiallyNumeric) {
-                        contentSlide.addText(field.label, { x: '5%', y: '15%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.text, bold: true });
-                        const chartLabels = tableData.map(row => String(row[keys[0]] || ''));
+                    if (isPotentiallyNumeric && tableData.some(row => row[keys[1]])) {
+                        const chartLabels = tableData.map(row => String(row[keys[0]] || 'No label'));
                         const chartValues = tableData.map(row => parseFloat(String(row[keys[1]] || '0').replace(/[^0-9.-]+/g, "")));
                         
                         const chartData = [{ name: field.label, labels: chartLabels, values: chartValues }];
-                        contentSlide.addChart(pptx.charts.BAR, chartData, { x: '5%', y: '25%', w: '90%', h: '70%', barDir: 'bar', valueBarColors: [p.primary, p.secondary, p.accent], showValue: true });
+                        fieldSlide.addChart(pptx.charts.BAR, chartData, { x: '5%', y: '25%', w: '90%', h: '70%', barDir: 'bar', valueBarColors: [p.primary, p.secondary, p.accent], showValue: true });
                     } else {
-                        contentSlide.addText(field.label, { x: '5%', y: '15%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.text, bold: true });
+                        // Show ALL table data as table
                         let tableRows: any[][] = [columns.map(c => ({ text: c, options: { bold: true, fill: p.secondary, color: p.text_light } }))];
                         tableData.forEach(row => {
-                            let rowData = keys.map(key => String(row[key] || ''));
+                            let rowData = keys.map(key => String(row[key] || '[Empty]'));
                             tableRows.push(rowData);
                         });
-                        contentSlide.addTable(tableRows, { x: '5%', y: '25%', w: '90%', autoPage: true, border: { type: 'solid', pt: 1, color: p.accent } });
+                        fieldSlide.addTable(tableRows, { x: '5%', y: '25%', w: '90%', h: '65%', autoPage: true, border: { type: 'solid', pt: 1, color: p.accent }, fontSize: 12 });
                     }
 
+                    // Show ALL photos from table rows that have photos
                     if (field.hasPhotoUploads) {
-                        for (const row of tableData) {
+                        for (const [rowIndex, row] of tableData.entries()) {
                             if (row.photos && row.photos.length > 0) {
                                 const photoSlide = pptx.addSlide();
+                                photoSlide.background = { color: p.background };
                                 const firstColKey = keys[0];
-                                photoSlide.addText(`Photos for: ${row[firstColKey] || field.label}`, { x: '5%', y: '3%', w: '90%', h: '10%', fontFace: 'Merriweather', fontSize: 18, color: p.secondary });
-                                for (const [pIndex, photo] of (row.photos as string[]).slice(0, 4).entries()) {
-                                    const processedPhoto = await processPhoto(photo);
-                                    const x = pIndex % 2 === 0 ? '5%' : '52.5%';
-                                    const y = Math.floor(pIndex / 2) === 0 ? '15%' : '55%';
-                                    photoSlide.addImage({ data: processedPhoto, x, y, w: '42.5%', h: '38%' });
+                                const rowLabel = row[firstColKey] || `Row ${rowIndex + 1}`;
+                                photoSlide.addText(`Photos for: ${rowLabel}`, { x: '5%', y: '3%', w: '90%', h: '10%', fontFace: 'Merriweather', fontSize: 18, color: p.secondary, bold: true });
+                                
+                                // Show ALL photos in this row
+                                for (const [pIndex, photo] of (row.photos as string[]).entries()) {
+                                    if (pIndex < 4) { // Limit to 4 per slide for layout
+                                        const processedPhoto = await processPhoto(photo);
+                                        const x = pIndex % 2 === 0 ? '5%' : '52.5%';
+                                        const y = Math.floor(pIndex / 2) === 0 ? '15%' : '55%';
+                                        photoSlide.addImage({ data: processedPhoto, x, y, w: '42.5%', h: '38%' });
+                                    } else if (pIndex === 4) {
+                                        // Create additional slides for more photos
+                                        const additionalPhotoSlide = pptx.addSlide();
+                                        additionalPhotoSlide.background = { color: p.background };
+                                        additionalPhotoSlide.addText(`More Photos for: ${rowLabel}`, { x: '5%', y: '3%', w: '90%', h: '10%', fontFace: 'Merriweather', fontSize: 18, color: p.secondary, bold: true });
+                                        const processedPhoto = await processPhoto(photo);
+                                        additionalPhotoSlide.addImage({ data: processedPhoto, x: '5%', y: '15%', w: '42.5%', h: '38%' });
+                                    }
                                 }
                             }
                         }
                     }
-                    break;
-                case FieldType.PHOTOS:
-                     const photos = (value as string[]).filter(p => p);
-                     if (photos.length > 0) {
-                         contentSlide.addText(field.label, { x: '5%', y: '15%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.text, bold: true });
-                         for (const [index, photo] of photos.slice(0, 4).entries()) {
-                             const processedPhoto = await processPhoto(photo);
-                             const x = index % 2 === 0 ? '5%' : '52.5%';
-                             const y = Math.floor(index / 2) === 0 ? '25%' : '60%';
-                             contentSlide.addImage({ data: processedPhoto, x, y, w: '42.5%', h: '35%', sizing: { type: 'contain', w: '42.5%', h: '35%' } });
-                         }
-                     }
-                     break;
-            }
+                  } else {
+                    fieldSlide.addText('[No table data entered]', { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', fontSize: 16, color: p.text, valign: 'top' });
+                  }
+                  break;
+
+              case FieldType.PHOTOS:
+                   const photos = (value as string[]) || [];
+                   if (photos.length > 0) {
+                       // Show ALL photos across multiple slides if needed
+                       for (let photoIndex = 0; photoIndex < photos.length; photoIndex += 4) {
+                           const currentSlide = photoIndex === 0 ? fieldSlide : pptx.addSlide();
+                           if (photoIndex > 0) {
+                               currentSlide.background = { color: p.background };
+                               currentSlide.addText(`${field.label} (continued)`, { x: '5%', y: '12%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.primary, bold: true });
+                           }
+                           
+                           const photosOnThisSlide = photos.slice(photoIndex, photoIndex + 4);
+                           for (const [index, photo] of photosOnThisSlide.entries()) {
+                               const processedPhoto = await processPhoto(photo);
+                               const x = index % 2 === 0 ? '5%' : '52.5%';
+                               const y = Math.floor(index / 2) === 0 ? '25%' : '60%';
+                               currentSlide.addImage({ data: processedPhoto, x, y, w: '42.5%', h: '35%', sizing: { type: 'contain', w: '42.5%', h: '35%' } });
+                           }
+                       }
+                   } else {
+                       fieldSlide.addText('[No photos uploaded]', { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', fontSize: 16, color: p.text, valign: 'top' });
+                   }
+                   break;
+
+              case FieldType.SIGNATURE:
+                   const sigData = value || { name: '', date: '' };
+                   fieldSlide.addText('Name:', { x: '5%', y: '25%', w:'40%', h: '10%', fontFace: 'Roboto', fontSize: 16, color: p.text, bold: true });
+                   fieldSlide.addText(sigData.name || '[Not signed]', { x: '5%', y: '35%', w:'40%', h: '10%', fontFace: 'Roboto', fontSize: 16, color: p.text });
+                   fieldSlide.addText('Date:', { x: '55%', y: '25%', w:'40%', h: '10%', fontFace: 'Roboto', fontSize: 16, color: p.text, bold: true });
+                   fieldSlide.addText(sigData.date || '[No date]', { x: '55%', y: '35%', w:'40%', h: '10%', fontFace: 'Roboto', fontSize: 16, color: p.text });
+                   break;
+
+              default:
+                   fieldSlide.addText('[Field type not supported in PPT]', { x: '5%', y: '25%', w:'90%', h: '65%', fontFace: 'Roboto', fontSize: 16, color: p.text, valign: 'top' });
+                   break;
           }
         }
       }
