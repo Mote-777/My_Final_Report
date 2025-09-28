@@ -521,86 +521,110 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                 <p className="text-sm text-gray-500">{loadingMessage}</p>
             </div>
         ) : (
-            <div className="flex-grow flex flex-col lg:flex-row overflow-hidden">
-              <div className="w-full lg:w-1/3 p-6 border-r border-gray-200 bg-gray-50 overflow-y-auto">
-                <h3 className="font-bold text-lg mb-4 text-gray-800">Customization Options</h3>
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Theme Color Palette</label>
-                    <select
-                      value={selectedTheme.key}
-                      onChange={(e) => setSelectedTheme(pngPalettes.find(p => p.key === e.target.value) || pngPalettes[0])}
-                      className="w-full p-2 border border-gray-300 rounded-md bg-white shadow-sm focus:ring-2 focus:ring-[var(--brand-gold)]"
-                    >
-                      {pngPalettes.map(theme => (
-                        <option key={theme.key} value={theme.key}>{theme.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">AI Visual Style</label>
-                    <select
-                      value={aiVisualStyle}
-                      onChange={(e) => setAiVisualStyle(e.target.value as AiVisualStyle)}
-                      className="w-full p-2 border border-gray-300 rounded-md bg-white shadow-sm focus:ring-2 focus:ring-[var(--brand-gold)]"
-                    >
-                      <option value="minimalist">Minimalist</option>
-                      <option value="photorealistic">Photorealistic</option>
-                      <option value="cartoon">Cartoon / Comic</option>
-                      <option value="animated-vector">Animated / Vector</option>
-                      <option value="3d-render">3D Render</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Photo Options</label>
-                    <div className="space-y-2">
-                      <label className="flex items-center">
-                        <input type="radio" name="photoOption" value="original" checked={photoOption === 'original'} onChange={() => setPhotoOption('original')} className="form-radio text-[var(--brand-teal)]" />
-                        <span className="ml-2 text-gray-700">Original Photos</span>
-                      </label>
-                       <label className="flex items-center">
-                        <input type="radio" name="photoOption" value="enhanced" checked={photoOption === 'enhanced'} onChange={() => setPhotoOption('enhanced')} className="form-radio text-[var(--brand-teal)]" />
-                        <span className="ml-2 text-gray-700">Auto-Enhance (Gemini)</span>
-                      </label>
-                       <label className="flex items-center">
-                        <input type="radio" name="photoOption" value="remove_bg" checked={photoOption === 'remove_bg'} onChange={() => setPhotoOption('remove_bg')} className="form-radio text-[var(--brand-teal)]" />
-                        <span className="ml-2 text-gray-700">Remove Background (Gemini)</span>
-                      </label>
+            <div className="flex-grow flex flex-col overflow-hidden">
+              <div className="flex flex-col lg:flex-row h-full">
+                <div className="w-full lg:w-1/2 p-8 border-r border-gray-200 bg-gray-50 overflow-y-auto">
+                  <h3 className="font-bold text-xl mb-6 text-gray-800">Customization Options</h3>
+                  <div className="space-y-8">
+                    <div>
+                      <label className="block text-base font-medium text-gray-700 mb-3">Theme Color Palette</label>
+                      <select
+                        value={selectedTheme.key}
+                        onChange={(e) => setSelectedTheme(pngPalettes.find(p => p.key === e.target.value) || pngPalettes[0])}
+                        className="w-full p-3 border border-gray-300 rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-[var(--brand-gold)] text-base"
+                      >
+                        {pngPalettes.map(theme => (
+                          <option key={theme.key} value={theme.key}>{theme.name}</option>
+                        ))}
+                      </select>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Slide Aspect Ratio</label>
-                    <div className="space-y-2">
-                      <label className="flex items-center">
-                        <input type="radio" name="aspectRatio" value="16:9" checked={aspectRatio === '16:9'} onChange={() => setAspectRatio('16:9')} className="form-radio text-[var(--brand-teal)]" />
-                        <span className="ml-2 text-gray-700">16:9 (Widescreen)</span>
-                      </label>
-                       <label className="flex items-center">
-                        <input type="radio" name="aspectRatio" value="4:3" checked={aspectRatio === '4:3'} onChange={() => setAspectRatio('4:3')} className="form-radio text-[var(--brand-teal)]" />
-                        <span className="ml-2 text-gray-700">4:3 (Standard)</span>
-                      </label>
-                       <label className="flex items-center">
-                        <input type="radio" name="aspectRatio" value="1:1" checked={aspectRatio === '1:1'} onChange={() => setAspectRatio('1:1')} className="form-radio text-[var(--brand-teal)]" />
-                        <span className="ml-2 text-gray-700">1:1 (Square)</span>
-                      </label>
+                    
+                    <div>
+                      <label className="block text-base font-medium text-gray-700 mb-3">AI Visual Style</label>
+                      <select
+                        value={aiVisualStyle}
+                        onChange={(e) => setAiVisualStyle(e.target.value as AiVisualStyle)}
+                        className="w-full p-3 border border-gray-300 rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-[var(--brand-gold)] text-base"
+                      >
+                        <option value="minimalist">Minimalist</option>
+                        <option value="photorealistic">Photorealistic</option>
+                        <option value="cartoon">Cartoon / Comic</option>
+                        <option value="animated-vector">Animated / Vector</option>
+                        <option value="3d-render">3D Render</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-base font-medium text-gray-700 mb-4">Photo Processing Options</label>
+                      <div className="space-y-3">
+                        <label className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                          <input type="radio" name="photoOption" value="original" checked={photoOption === 'original'} onChange={() => setPhotoOption('original')} className="form-radio text-[var(--brand-teal)] mr-3" />
+                          <div>
+                            <span className="text-gray-800 font-medium">Original Photos</span>
+                            <p className="text-sm text-gray-600">Use photos as uploaded without processing</p>
+                          </div>
+                        </label>
+                        <label className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                          <input type="radio" name="photoOption" value="enhanced" checked={photoOption === 'enhanced'} onChange={() => setPhotoOption('enhanced')} className="form-radio text-[var(--brand-teal)] mr-3" />
+                          <div>
+                            <span className="text-gray-800 font-medium">Auto-Enhance (AI)</span>
+                            <p className="text-sm text-gray-600">Improve lighting, sharpness, and colors</p>
+                          </div>
+                        </label>
+                        <label className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                          <input type="radio" name="photoOption" value="remove_bg" checked={photoOption === 'remove_bg'} onChange={() => setPhotoOption('remove_bg')} className="form-radio text-[var(--brand-teal)] mr-3" />
+                          <div>
+                            <span className="text-gray-800 font-medium">Remove Background (AI)</span>
+                            <p className="text-sm text-gray-600">Create transparent background for main subjects</p>
+                          </div>
+                        </label>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-base font-medium text-gray-700 mb-4">Slide Aspect Ratio</label>
+                      <div className="space-y-3">
+                        <label className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                          <input type="radio" name="aspectRatio" value="16:9" checked={aspectRatio === '16:9'} onChange={() => setAspectRatio('16:9')} className="form-radio text-[var(--brand-teal)] mr-3" />
+                          <div>
+                            <span className="text-gray-800 font-medium">16:9 (Widescreen)</span>
+                            <p className="text-sm text-gray-600">Best for modern displays and projectors</p>
+                          </div>
+                        </label>
+                        <label className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                          <input type="radio" name="aspectRatio" value="4:3" checked={aspectRatio === '4:3'} onChange={() => setAspectRatio('4:3')} className="form-radio text-[var(--brand-teal)] mr-3" />
+                          <div>
+                            <span className="text-gray-800 font-medium">4:3 (Standard)</span>
+                            <p className="text-sm text-gray-600">Classic presentation format</p>
+                          </div>
+                        </label>
+                        <label className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                          <input type="radio" name="aspectRatio" value="1:1" checked={aspectRatio === '1:1'} onChange={() => setAspectRatio('1:1')} className="form-radio text-[var(--brand-teal)] mr-3" />
+                          <div>
+                            <span className="text-gray-800 font-medium">1:1 (Square)</span>
+                            <p className="text-sm text-gray-600">Perfect for social media sharing</p>
+                          </div>
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="w-full lg:w-2/3 p-6 flex flex-col items-center justify-center bg-gray-100">
-                <h3 className="font-bold text-lg mb-4 text-gray-800">Theme Preview</h3>
-                <div className={`w-full max-w-md ${ratioClasses[aspectRatio]} bg-white rounded-md shadow-lg p-4 flex flex-col justify-between transition-all duration-300`} style={{ backgroundColor: selectedTheme.palette.primary }}>
-                    <div className="w-3/4">
-                        <h4 className="text-xl md:text-2xl font-bold" style={{ color: selectedTheme.palette.text_light }}>{template.title}</h4>
-                        <p className="text-xs md:text-sm" style={{ color: selectedTheme.palette.text_light }}>Theme: {selectedTheme.name}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded" style={{ backgroundColor: selectedTheme.palette.secondary }}></div>
-                        <div className="w-8 h-8 rounded" style={{ backgroundColor: selectedTheme.palette.accent }}></div>
-                        <div className="w-8 h-8 rounded" style={{ backgroundColor: selectedTheme.palette.background }}></div>
-                    </div>
+                
+                <div className="w-full lg:w-1/2 p-8 flex flex-col items-center justify-center bg-gray-100">
+                  <h3 className="font-bold text-xl mb-6 text-gray-800">Theme Preview</h3>
+                  <div className={`w-full max-w-lg ${ratioClasses[aspectRatio]} bg-white rounded-lg shadow-xl p-6 flex flex-col justify-between transition-all duration-300`} style={{ backgroundColor: selectedTheme.palette.primary }}>
+                      <div className="w-3/4">
+                          <h4 className="text-xl lg:text-2xl xl:text-3xl font-bold leading-tight" style={{ color: selectedTheme.palette.text_light }}>{template.title}</h4>
+                          <p className="text-sm lg:text-base mt-2" style={{ color: selectedTheme.palette.text_light }}>Theme: {selectedTheme.name}</p>
+                      </div>
+                      <div className="flex items-center gap-3 mt-4">
+                          <div className="w-10 h-10 rounded-lg shadow-sm" style={{ backgroundColor: selectedTheme.palette.secondary }}></div>
+                          <div className="w-10 h-10 rounded-lg shadow-sm" style={{ backgroundColor: selectedTheme.palette.accent }}></div>
+                          <div className="w-10 h-10 rounded-lg shadow-sm" style={{ backgroundColor: selectedTheme.palette.background }}></div>
+                      </div>
+                  </div>
+                  <p className="text-sm text-gray-600 mt-6 text-center max-w-md leading-relaxed">This preview shows your selected theme colors and aspect ratio. The final presentation will include all your report data, AI-generated icons, and processed photos.</p>
                 </div>
-                 <p className="text-xs text-gray-500 mt-4 text-center">This is a simplified preview of your selected color theme. <br/> The final presentation will include all your data and content.</p>
               </div>
             </div>
         )}
