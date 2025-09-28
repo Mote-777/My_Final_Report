@@ -193,16 +193,34 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
         return null;
     }
     try {
-        const response = await ai.models.generateImages({
-            model: 'imagen-4.0-generate-001',
-            prompt: prompt,
+        console.log("Generating AI icon with prompt:", prompt);
+        const response = await ai.models.generateContent({
+            model: "gemini-2.0-flash-preview-image-generation",
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
             config: {
-                numberOfImages: 1,
-                outputMimeType: 'image/png',
+                responseModalities: [Modality.TEXT, Modality.IMAGE],
             },
         });
-        if (response.generatedImages && response.generatedImages.length > 0) {
-            return `data:image/png;base64,${response.generatedImages[0].image.imageBytes}`;
+
+        const candidates = response.candidates;
+        if (!candidates || candidates.length === 0) {
+            console.warn("No candidates returned from AI image generation");
+            return null;
+        }
+
+        const content = candidates[0].content;
+        if (!content || !content.parts) {
+            console.warn("No content parts returned from AI image generation");
+            return null;
+        }
+
+        for (const part of content.parts) {
+            if (part.text) {
+                console.log("AI image generation response text:", part.text);
+            } else if (part.inlineData && part.inlineData.data) {
+                console.log("AI icon generated successfully");
+                return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+            }
         }
     } catch (error) {
         console.error('Error generating AI icon:', error);
