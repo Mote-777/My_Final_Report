@@ -499,8 +499,8 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-black bg-opacity-60 modal-overlay flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center p-4 border-b">
           <h2 className="text-xl font-bold text-[var(--brand-teal)]">Generate PowerPoint Presentation</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-800 text-3xl font-light">&times;</button>
@@ -513,8 +513,8 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                 <p className="text-sm text-gray-500">{loadingMessage}</p>
             </div>
         ) : (
-            <div className="flex-grow flex flex-col md:flex-row overflow-hidden">
-              <div className="w-full md:w-1/3 p-6 border-r bg-gray-50 overflow-y-auto">
+            <div className="flex-grow flex flex-col lg:flex-row overflow-hidden">
+              <div className="w-full lg:w-1/3 p-6 border-r border-gray-200 bg-gray-50 overflow-y-auto">
                 <h3 className="font-bold text-lg mb-4 text-gray-800">Customization Options</h3>
                 <div className="space-y-6">
                   <div>
@@ -579,9 +579,9 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                   </div>
                 </div>
               </div>
-              <div className="w-full md:w-2/3 p-6 flex flex-col items-center justify-center bg-gray-200">
+              <div className="w-full lg:w-2/3 p-6 flex flex-col items-center justify-center bg-gray-100">
                 <h3 className="font-bold text-lg mb-4 text-gray-800">Theme Preview</h3>
-                <div className={`w-full max-w-md ${ratioClasses[aspectRatio]} bg-white rounded-md shadow-lg p-4 flex flex-col justify-between transition-all`} style={{ backgroundColor: selectedTheme.palette.primary }}>
+                <div className={`w-full max-w-md ${ratioClasses[aspectRatio]} bg-white rounded-md shadow-lg p-4 flex flex-col justify-between transition-all duration-300`} style={{ backgroundColor: selectedTheme.palette.primary }}>
                     <div className="w-3/4">
                         <h4 className="text-xl md:text-2xl font-bold" style={{ color: selectedTheme.palette.text_light }}>{template.title}</h4>
                         <p className="text-xs md:text-sm" style={{ color: selectedTheme.palette.text_light }}>Theme: {selectedTheme.name}</p>
@@ -597,12 +597,12 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
             </div>
         )}
 
-        <div className="p-4 border-t flex justify-end bg-gray-50">
-            <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md mr-2 hover:bg-gray-300 transition">Cancel</button>
+        <div className="p-4 border-t border-gray-200 flex justify-end bg-gray-50">
+            <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md mr-2 hover:bg-gray-300 transition duration-200">Cancel</button>
             <button
                 onClick={handleExport}
                 disabled={isLoading || !isPptxGenJsLoaded}
-                className="px-6 py-2 bg-orange-500 text-white font-bold rounded-md hover:bg-orange-600 transition disabled:bg-gray-400 disabled:cursor-not-allowed relative group"
+                className="px-6 py-2 bg-orange-500 text-white font-bold rounded-md hover:bg-orange-600 transition duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed relative group"
                 
             >
               {isLoading ? 'Generating...' : 'Export .pptx'}

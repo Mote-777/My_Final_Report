@@ -1079,7 +1079,7 @@ const App: React.FC = () => {
     }
 
     return (
-        <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${page === 'home' ? 'bg-amber-50' : 'bg-gray-100'}`}>
+        <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${page === 'home' ? 'bg-gradient-to-br from-amber-50 to-orange-50' : 'bg-gray-100'}`}>
             <header className="bg-[var(--brand-teal)] text-white py-4 shadow-lg sticky top-0 z-20">
                 <div className="container mx-auto px-4 flex justify-between items-center">
                     <div className="flex items-center space-x-3">
@@ -1107,7 +1107,7 @@ const App: React.FC = () => {
                             </button>
                              <button 
                                 onClick={() => setShowPptModal(true)} 
-                                className="flex items-center bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-3 rounded-lg transition duration-300"
+                                className="flex items-center bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-3 rounded-lg transition duration-300 shadow-md hover:shadow-lg"
                                 title="Generate PowerPoint Presentation"
                              >
                                 <PresentationIcon />
