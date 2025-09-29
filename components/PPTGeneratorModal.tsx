@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import type { ReportTemplate, PptTheme, FormField } from '../types';
 import { FieldType } from '../types';
 import { pngPalettes } from './pptThemes';
+import { modernPalettes, getModernAIPrompts, getGradientStyle } from './modernThemes';
 import { GoogleGenAI, Modality } from "@google/genai";
 
 declare const PptxGenJS: any;
@@ -16,6 +17,7 @@ interface PPTGeneratorModalProps {
 type PhotoOption = 'original' | 'enhanced' | 'remove_bg';
 type AiVisualStyle = 'minimalist' | 'photorealistic' | 'cartoon' | '3d-render' | 'animated-vector';
 type AspectRatio = '16:9' | '4:3' | '1:1';
+type ThemeType = 'traditional' | 'modern';
 
 // Template-specific slide structures
 type TemplateType = 'sermons' | 'marketing' | 'leadership' | 'engineering' | 'students' | 'consulting' | 'hr' | 'operations' | 'finance' | 'education' | 'church' | 'general';
@@ -160,6 +162,7 @@ const getTemplateType = (template: ReportTemplate): TemplateType => {
 };
 
 export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, formData, onClose }) => {
+  const [themeType, setThemeType] = useState<ThemeType>('traditional');
   const [selectedTheme, setSelectedTheme] = useState<PptTheme>(pngPalettes[0]);
   const [photoOption, setPhotoOption] = useState<PhotoOption>('original');
   const [aiVisualStyle, setAiVisualStyle] = useState<AiVisualStyle>('minimalist');
@@ -170,29 +173,39 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
   const [loadingMessage, setLoadingMessage] = useState('Initializing...');
   const [ai, setAi] = useState<GoogleGenAI | null>(null);
   const [isPptxGenJsLoaded, setIsPptxGenJsLoaded] = useState(false);
+  const [useModernAI, setUseModernAI] = useState(false);
   
   // Get slide structure based on selected template type
   const slideStructure = templateTypeStructures[selectedTemplateType];
+  
+  // Get current theme palette based on theme type
+  const currentThemes = themeType === 'modern' ? modernPalettes : pngPalettes;
+  
+  // Update selected theme when theme type changes
+  React.useEffect(() => {
+    setSelectedTheme(currentThemes[0]);
+  }, [themeType]);
 
 
   useEffect(() => {
     try {
-      // Try multiple ways to get the API key
+      // Check for API key in environment variables (server-side recommended for production)
       const apiKey = process.env.GEMINI_API_KEY || 
-                     process.env.REACT_APP_GEMINI_API_KEY || 
-                     (window as any).GEMINI_API_KEY ||
-                     'your-gemini-api-key-here'; // Placeholder for development
+                     process.env.REACT_APP_GEMINI_API_KEY;
       
-      console.log("Initializing GoogleGenAI with API key:", apiKey ? "Present" : "Missing");
-      if (apiKey && apiKey !== 'your-gemini-api-key-here') {
+      if (apiKey && apiKey.startsWith('AIza')) {
         setAi(new GoogleGenAI({ apiKey }));
-        console.log("GoogleGenAI initialized successfully");
+        console.log("Gemini AI initialized successfully");
       } else {
-        console.warn("GEMINI_API_KEY not found - PPT generation will work with limited features");
-        // Still allow basic PPT generation without AI enhancements
+        console.warn("Gemini API key not configured - AI features will be disabled");
+        setAi(null);
+        // Automatically disable modern AI if no API key
+        setUseModernAI(false);
       }
     } catch (e) {
-      console.error("Failed to initialize GoogleGenAI", e);
+      console.error("Failed to initialize Gemini AI:", e);
+      setAi(null);
+      setUseModernAI(false);
     }
 
     if ((window as any).PptxGenJS) {
@@ -209,16 +222,21 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
     return () => clearInterval(interval);
   }, []);
 
-  const generateAIIcon = async (prompt: string): Promise<string | null> => {
+  const generateAIIcon = async (prompt: string, isModern = false): Promise<string | null> => {
     if (!ai) {
         console.warn("GoogleGenAI not initialized. Skipping icon generation.");
         return null;
     }
     try {
-        console.log("Generating AI icon with prompt:", prompt);
+        // Enhanced prompt for modern themes
+        const enhancedPrompt = isModern && useModernAI ? 
+            `${prompt} Create this with cutting-edge 2025 design trends: use advanced lighting, subtle gradients, modern geometric shapes, and sophisticated visual effects. Make it look premium and contemporary with depth and dimension.` : 
+            prompt;
+            
+        console.log("Generating AI icon with enhanced prompt:", enhancedPrompt);
         const response = await ai.models.generateContent({
             model: "gemini-2.0-flash-preview-image-generation",
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            contents: [{ role: "user", parts: [{ text: enhancedPrompt }] }],
             config: {
                 responseModalities: [Modality.TEXT, Modality.IMAGE],
             },
@@ -261,20 +279,28 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
     const mimeType = base64PhotoWithPrefix.split(';')[0].split(':')[1];
     const base64Data = base64PhotoWithPrefix.split(',')[1];
     
-    const imagePart = {
-        inlineData: { mimeType, data: base64Data },
-    };
-
     try {
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-image-preview',
-            contents: { parts: [imagePart, { text: prompt }] },
+            model: 'gemini-2.0-flash-preview-image-generation',
+            contents: [{ 
+                role: "user", 
+                parts: [
+                    { inlineData: { mimeType, data: base64Data } },
+                    { text: prompt }
+                ] 
+            }],
             config: {
                 responseModalities: [Modality.IMAGE, Modality.TEXT],
             },
         });
         
-        for (const part of response.candidates[0].content.parts) {
+        const candidates = response.candidates;
+        if (!candidates || candidates.length === 0) {
+            console.warn("No candidates returned from AI photo processing");
+            return base64PhotoWithPrefix;
+        }
+
+        for (const part of candidates[0].content.parts) {
             if (part.inlineData) {
                 return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
             }
@@ -307,12 +333,35 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
       const p = selectedTheme.palette;
       
       setLoadingMessage('Generating AI title icon...');
-      const iconPrompt = `A ${aiVisualStyle}, professional vector icon for a "${template.name}" report. Use a limited color palette of ${p.primary} and ${p.accent}. The icon should be on a transparent background.`;
-      const titleIcon = await generateAIIcon(iconPrompt);
+      const isModernTheme = themeType === 'modern';
+      const iconPrompt = isModernTheme && useModernAI ? 
+        getModernAIPrompts(selectedTheme).iconPrompt.replace(/\{template\.name\}/g, template.name) :
+        `A ${aiVisualStyle}, professional vector icon for a "${template.name}" report. Use a limited color palette of ${p.primary} and ${p.accent}. The icon should be on a transparent background.`;
+      const titleIcon = await generateAIIcon(iconPrompt, isModernTheme && useModernAI);
 
       setLoadingMessage('Creating title slide...');
       const titleSlide = pptx.addSlide();
-      titleSlide.background = { color: p.primary };
+      
+      // Apply modern background effects for modern themes
+      if (isModernTheme) {
+        // For modern themes, use a more sophisticated background approach
+        // Since PptxGenJS may not support gradient objects directly, use solid color with modern styling
+        titleSlide.background = { color: p.primary };
+        
+        // Add modern geometric accent elements for visual interest
+        titleSlide.addShape(pptx.shapes.RECTANGLE, {
+          x: '85%', y: '0%', w: '15%', h: '100%',
+          fill: { color: p.accent, transparency: 85 },
+          line: { color: 'transparent' }
+        });
+        titleSlide.addShape(pptx.shapes.CIRCLE, {
+          x: '75%', y: '70%', w: '30%', h: '30%',
+          fill: { color: p.secondary, transparency: 90 },
+          line: { color: 'transparent' }
+        });
+      } else {
+        titleSlide.background = { color: p.primary };
+      }
       if(titleIcon) {
         titleSlide.addImage({ data: titleIcon, x: '5%', y: '35%', w: '10%', h: '15%' });
       }
@@ -355,10 +404,33 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
         
         // Create a section header slide for EVERY section
         const sectionHeaderSlide = pptx.addSlide();
-        sectionHeaderSlide.background = { color: p.primary };
         
-        const sectionIconPrompt = `A ${aiVisualStyle}, professional vector icon for "${section.title}" in a ${selectedTemplateType} context. Use colors ${p.accent} and ${p.background}. Transparent background. Simple and clean.`;
-        const sectionIcon = await generateAIIcon(sectionIconPrompt);
+        // Apply modern design to section headers
+        if (isModernTheme) {
+          // Modern styling with solid background and geometric elements
+          sectionHeaderSlide.background = { color: p.primary };
+          
+          // Add modern geometric accent shapes
+          sectionHeaderSlide.addShape(pptx.shapes.RECTANGLE, {
+            x: '70%', y: '10%', w: '25%', h: '80%',
+            fill: { color: p.accent, transparency: 75 },
+            line: { color: p.accent, width: 2 }
+          });
+          
+          // Add triangular modern accent
+          sectionHeaderSlide.addShape(pptx.shapes.RIGHT_TRIANGLE, {
+            x: '0%', y: '0%', w: '15%', h: '15%',
+            fill: { color: p.secondary, transparency: 80 },
+            line: { color: 'transparent' }
+          });
+        } else {
+          sectionHeaderSlide.background = { color: p.primary };
+        }
+        
+        const sectionIconPrompt = isModernTheme && useModernAI ?
+          getModernAIPrompts(selectedTheme).iconPrompt.replace(/icon/g, `section icon for "${section.title}" in a ${selectedTemplateType} context`) :
+          `A ${aiVisualStyle}, professional vector icon for "${section.title}" in a ${selectedTemplateType} context. Use colors ${p.accent} and ${p.background}. Transparent background. Simple and clean.`;
+        const sectionIcon = await generateAIIcon(sectionIconPrompt, isModernTheme && useModernAI);
         
         if (sectionIcon) {
           sectionHeaderSlide.addImage({ data: sectionIcon, x: '5%', y: '25%', w: '15%', h: '25%' });
@@ -375,7 +447,27 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
           
           // Create a slide for EVERY field, even if empty (to show the structure)
           const fieldSlide = pptx.addSlide();
-          fieldSlide.background = { color: p.background };
+          
+          // Apply modern styling to content slides
+          if (isModernTheme) {
+            fieldSlide.background = { color: p.background };
+            
+            // Add modern accent border and design elements
+            fieldSlide.addShape(pptx.shapes.RECTANGLE, {
+              x: '1%', y: '1%', w: '98%', h: '98%',
+              fill: { color: 'transparent' },
+              line: { color: p.accent, width: 2 }
+            });
+            
+            // Add modern corner accent
+            fieldSlide.addShape(pptx.shapes.RECTANGLE, {
+              x: '1%', y: '1%', w: '10%', h: '3%',
+              fill: { color: p.accent },
+              line: { color: 'transparent' }
+            });
+          } else {
+            fieldSlide.background = { color: p.background };
+          }
           fieldSlide.addText(`${section.title}`, { x: '5%', y: '3%', w: '90%', h: '7%', fontFace: 'Merriweather', fontSize: 14, color: p.secondary, bold: true });
           fieldSlide.addText(field.label, { x: '5%', y: '12%', w:'90%', h: '10%', fontFace: 'Roboto', fontSize: 20, color: p.primary, bold: true });
           
@@ -607,14 +699,62 @@ export const PPTGeneratorModal: React.FC<PPTGeneratorModalProps> = ({ template, 
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Theme Color Palette</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Theme Style</label>
+                    <div className="flex space-x-2 mb-3">
+                      <button
+                        type="button"
+                        onClick={() => setThemeType('traditional')}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                          themeType === 'traditional' 
+                            ? 'bg-[var(--brand-teal)] text-white' 
+                            : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        }`}
+                      >
+                        Traditional Themes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setThemeType('modern')}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                          themeType === 'modern' 
+                            ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white' 
+                            : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        }`}
+                      >
+                        🚀 Modern 2025 Themes
+                      </button>
+                    </div>
+                    
+                    {themeType === 'modern' && (
+                      <div className="mb-3 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-md border border-blue-200">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-sm font-medium text-blue-800">✨ Advanced AI Design</span>
+                            <p className="text-xs text-blue-600">Enable cutting-edge 2025 design trends with Gemini AI</p>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={useModernAI}
+                              onChange={(e) => setUseModernAI(e.target.checked)}
+                              className="sr-only peer"
+                            />
+                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:to-blue-600"></div>
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {themeType === 'modern' ? 'Modern Color Palette' : 'Traditional Color Palette'}
+                    </label>
                     <div className="relative">
                       <select
                         value={selectedTheme.key}
-                        onChange={(e) => setSelectedTheme(pngPalettes.find(p => p.key === e.target.value) || pngPalettes[0])}
+                        onChange={(e) => setSelectedTheme(currentThemes.find(p => p.key === e.target.value) || currentThemes[0])}
                         className="w-full p-3 border border-gray-300 rounded-md bg-white text-gray-800 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[var(--brand-teal)] focus:border-transparent"
                       >
-                        {pngPalettes.map(theme => (
+                        {currentThemes.map(theme => (
                           <option key={theme.key} value={theme.key} className="text-gray-800">
                             {theme.name}
                           </option>
