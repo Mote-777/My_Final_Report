@@ -1156,48 +1156,62 @@ const SavedReportsList: React.FC<{
         return [...reports].sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
     }, [reports]);
 
+    // Show only the 4 most recent reports initially
+    const [showAll, setShowAll] = useState(false);
+    const displayedReports = showAll ? sortedReports : sortedReports.slice(0, 4);
+
     return (
-        <div className="bg-white rounded-xl shadow-2xl p-8">
-            <h2 className="text-2xl font-bold mb-6 text-[var(--brand-teal)] text-center">Saved Reports</h2>
+        <div className="bg-white rounded-xl shadow-xl p-6 max-w-5xl mx-auto">
+            <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-[var(--brand-teal)]">Recent Reports</h2>
+                {sortedReports.length > 4 && (
+                    <button
+                        onClick={() => setShowAll(!showAll)}
+                        className="text-sm text-[var(--brand-gold)] hover:underline font-medium"
+                    >
+                        {showAll ? 'Show Less' : `Show All (${sortedReports.length})`}
+                    </button>
+                )}
+            </div>
             {sortedReports.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {sortedReports.map(report => (
-                        <div key={report.id} className="group flex flex-col justify-between p-4 border rounded-lg hover:shadow-lg transition-all duration-300 bg-gray-50/50 hover:border-[var(--brand-gold)]/50 hover:-translate-y-1">
-                            <div className="flex items-start gap-4">
-                               <div className="p-2 bg-teal-100/50 rounded-lg text-[var(--brand-teal)]">
-                                 <DocumentTextIcon className="w-8 h-8" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                    {displayedReports.map(report => (
+                        <div key={report.id} className="group flex flex-col p-3 border rounded-lg hover:shadow-md transition-all duration-200 bg-gray-50/30 hover:border-[var(--brand-gold)]/50 hover:-translate-y-0.5">
+                            <div className="flex items-start gap-2 mb-3">
+                               <div className="p-1.5 bg-teal-100/50 rounded text-[var(--brand-teal)] flex-shrink-0">
+                                 <DocumentTextIcon className="w-5 h-5" />
                                </div>
-                               <div>
-                                   <p className="font-semibold text-lg text-gray-800 break-words">{report.reportName}</p>
-                                   <p className="text-sm text-gray-500">{report.templateName}</p>
-                                   <p className="text-xs text-gray-400 mt-1">
-                                       Saved: {new Date(report.savedAt).toLocaleString()}
+                               <div className="min-w-0 flex-1">
+                                   <p className="font-medium text-sm text-gray-800 break-words line-clamp-2">{report.reportName}</p>
+                                   <p className="text-xs text-gray-500 truncate">{report.templateName}</p>
+                                   <p className="text-xs text-gray-400 mt-0.5">
+                                       {new Date(report.savedAt).toLocaleDateString()}
                                    </p>
                                </div>
                             </div>
-                            <div className="flex items-center justify-end space-x-3 mt-4 pt-3 border-t border-gray-200/80">
+                            <div className="flex items-center justify-between pt-2 border-t border-gray-200/60">
                                 <button
                                     onClick={(e) => { e.stopPropagation(); onLoad(report.id); }}
                                     aria-label={`Load report ${report.reportName}`}
-                                    className="flex items-center gap-2 text-green-600 hover:text-green-800 font-semibold py-1 px-3 rounded-md hover:bg-green-50 transition"
+                                    className="flex items-center gap-1 text-green-600 hover:text-green-800 font-medium py-1 px-2 rounded hover:bg-green-50 transition text-sm"
                                 >
-                                    <LoadIcon className="w-5 h-5"/> Load
+                                    <LoadIcon className="w-3.5 h-3.5"/> Load
                                 </button>
                                 <button
                                      onClick={(e) => { e.stopPropagation(); onDelete(report.id); }}
                                      aria-label={`Delete report ${report.reportName}`}
-                                    className="text-red-600 hover:text-red-800 p-2 rounded-full hover:bg-red-50 transition"
+                                    className="text-red-600 hover:text-red-800 p-1.5 rounded-full hover:bg-red-50 transition"
                                 >
-                                    <TrashIcon className="w-5 h-5"/>
+                                    <TrashIcon className="w-4 h-4"/>
                                 </button>
                             </div>
                         </div>
                     ))}
                 </div>
             ) : (
-                <div className="text-center py-8">
-                    <DocumentTextIcon className="w-16 h-16 mx-auto text-gray-300" />
-                    <h3 className="mt-2 text-xl font-medium text-gray-800">No Saved Reports Yet</h3>
+                <div className="text-center py-6">
+                    <DocumentTextIcon className="w-12 h-12 mx-auto text-gray-300" />
+                    <h3 className="mt-2 text-lg font-medium text-gray-800">No Saved Reports Yet</h3>
                     <p className="mt-1 text-sm text-gray-500">Create a report and save your progress to see it here.</p>
                 </div>
             )}
