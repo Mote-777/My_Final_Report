@@ -1163,7 +1163,7 @@ const SavedReportsList: React.FC<{
     return (
         <div className="relative bg-gradient-to-br from-white via-white to-amber-50/30 rounded-xl shadow-2xl border border-amber-100/50 overflow-hidden max-w-5xl mx-auto">
             {/* Subtle glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-teal)]/5 via-transparent to-[var(--brand-gold)]/5 pointer-events-none"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-teal)]/5 via-transparent to-[#B8860B]/5 pointer-events-none"></div>
             
             <div className="relative p-6">
                 {/* Header with enhanced styling */}
@@ -1182,7 +1182,7 @@ const SavedReportsList: React.FC<{
                     {sortedReports.length > 4 && (
                         <button
                             onClick={() => setShowAll(!showAll)}
-                            className="relative px-4 py-2 text-sm bg-gradient-to-r from-[var(--brand-gold)]/10 to-amber-100/50 text-[var(--brand-gold)] hover:from-[var(--brand-gold)]/20 hover:to-amber-100 border border-[var(--brand-gold)]/20 rounded-lg font-medium transition-all duration-300 hover:shadow-lg hover:shadow-[var(--brand-gold)]/20"
+                            className="relative px-4 py-2 text-sm bg-gradient-to-r from-[#B8860B]/10 to-amber-100/50 text-[#B8860B] hover:from-[#B8860B]/20 hover:to-amber-100 border border-[#B8860B]/20 rounded-lg font-medium transition-all duration-300 hover:shadow-lg hover:shadow-[#B8860B]/20"
                         >
                             {showAll ? 'Show Less' : `Show All (${sortedReports.length})`}
                         </button>
@@ -1194,15 +1194,15 @@ const SavedReportsList: React.FC<{
                         {displayedReports.map((report, index) => (
                             <div 
                                 key={report.id} 
-                                className="group relative bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-xl p-4 transition-all duration-300 hover:shadow-lg hover:shadow-[var(--brand-teal)]/10 hover:border-[var(--brand-gold)]/40 hover:-translate-y-1 cursor-pointer overflow-hidden"
+                                className="group relative bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-xl p-4 transition-all duration-300 hover:shadow-lg hover:shadow-[var(--brand-teal)]/10 hover:border-[#B8860B]/40 hover:-translate-y-1 cursor-pointer overflow-hidden"
                                 style={{ animationDelay: `${index * 100}ms` }}
                             >
                                 {/* Subtle gradient overlay on hover */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-teal)]/5 via-transparent to-[var(--brand-gold)]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                                <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-teal)]/5 via-transparent to-[#B8860B]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                                 
                                 {/* Glow effect on hover */}
                                 <div className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                                    <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-[var(--brand-teal)]/10 to-[var(--brand-gold)]/10 blur-sm"></div>
+                                    <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-[var(--brand-teal)]/10 to-[#B8860B]/10 blur-sm"></div>
                                 </div>
 
                                 <div className="relative z-10">
@@ -1226,7 +1226,7 @@ const SavedReportsList: React.FC<{
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-3 border-t border-gray-200/60 group-hover:border-[var(--brand-gold)]/20 transition-colors duration-300">
+                                    <div className="flex items-center justify-between pt-3 border-t border-gray-200/60 group-hover:border-[#B8860B]/20 transition-colors duration-300">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); onLoad(report.id); }}
                                             aria-label={`Load report ${report.reportName}`}
@@ -1249,7 +1249,7 @@ const SavedReportsList: React.FC<{
                 ) : (
                     <div className="text-center py-12">
                         <div className="relative inline-block">
-                            <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-teal)]/20 to-[var(--brand-gold)]/20 rounded-full blur-xl opacity-50"></div>
+                            <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-teal)]/20 to-[#B8860B]/20 rounded-full blur-xl opacity-50"></div>
                             <DocumentTextIcon className="relative w-16 h-16 mx-auto text-gray-300 mb-4" />
                         </div>
                         <h3 className="text-xl font-semibold text-gray-700 mb-2">No Saved Reports Yet</h3>
@@ -1257,8 +1257,8 @@ const SavedReportsList: React.FC<{
                             Create your first report using the templates above and save your progress to see it appear here.
                         </p>
                         <div className="mt-6">
-                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[var(--brand-teal)]/10 to-[var(--brand-gold)]/10 rounded-full text-sm text-gray-600 border border-gray-200">
-                                <div className="w-2 h-2 bg-gradient-to-r from-[var(--brand-teal)] to-[var(--brand-gold)] rounded-full animate-pulse"></div>
+                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[var(--brand-teal)]/10 to-[#B8860B]/10 rounded-full text-sm text-gray-600 border border-gray-200">
+                                <div className="w-2 h-2 bg-gradient-to-r from-[var(--brand-teal)] to-[#B8860B] rounded-full animate-pulse"></div>
                                 Ready to get started
                             </div>
                         </div>
