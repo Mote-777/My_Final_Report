@@ -3,12 +3,14 @@
 ## Overview
 This is a React/TypeScript application that helps generate professional quarterly reports for various Adventist Church departments. Users can select templates, fill in details, and download reports as PDFs. The application also supports PowerPoint generation using Google's Gemini AI.
 
-## Recent Changes (September 28, 2025)
+## Recent Changes (September 29, 2025)
 - **Project Import**: Successfully imported GitHub project to Replit environment
-- **Configuration**: Updated Vite config to use port 5000 and enable allowedHosts for Replit proxy
+- **Security Fix**: Removed unsafe client-side exposure of GEMINI_API_KEY from Vite config
+- **Configuration**: Updated Vite config to use port 5000, host 0.0.0.0, and allowedHosts: true for Replit proxy
 - **Dependencies**: Installed all required npm packages including React 19, Vite, TypeScript, and Google Gemini AI
-- **Deployment**: Configured autoscale deployment with npm build and preview commands
-- **Environment**: Set up development workflow with proper frontend configuration
+- **Deployment**: Configured autoscale deployment with proper host binding (0.0.0.0:5000) for preview
+- **Environment**: Set up development workflow with working frontend accessible through Replit preview
+- **TypeScript**: Fixed import issues and module resolution in vite.config.ts
 
 ## Project Architecture
 - **Frontend**: React 19 with TypeScript
